@@ -1,0 +1,2479 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aether v3 — Spatial Browser</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    /* ==========================================================================
+       AETHER V3 — 120 FPS COMPOSITOR-FIRST VISIONOS + DORFIC DESIGN SYSTEM
+       ========================================================================== */
+    :root {
+      /* Default: Dark Obsidian Palette */
+      --bg-canvas: #08090C;
+      --bg-chrome: #0D0F14;
+      --bg-viewport: #0B0D11;
+      --bg-surface: #12151C;
+      --bg-surface-elevated: #171B24;
+
+      /* Layered Optical Surfaces (Zero per-frame backdrop-filter thrashing) */
+      --chrome-grad: linear-gradient(180deg, rgba(22, 26, 35, 0.94) 0%, rgba(15, 18, 24, 0.96) 100%);
+      --card-grad: linear-gradient(180deg, rgba(24, 28, 38, 0.88) 0%, rgba(16, 19, 26, 0.94) 100%);
+      --capsule-grad: linear-gradient(180deg, rgba(24, 28, 37, 0.92) 0%, rgba(15, 18, 25, 0.96) 100%);
+      --control-bg: rgba(255, 255, 255, 0.055);
+      --control-hover: rgba(255, 255, 255, 0.095);
+      --thumb-bg: linear-gradient(180deg, rgba(46, 52, 66, 0.95) 0%, rgba(33, 38, 49, 0.98) 100%);
+
+      /* Crisp Specular Borders & Static Shadows */
+      --border-hairline: rgba(255, 255, 255, 0.08);
+      --border-specular: rgba(255, 255, 255, 0.14);
+      --border-strong: rgba(255, 255, 255, 0.18);
+      --specular-top: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      --shadow-ambient: 0 18px 44px -14px rgba(0, 0, 0, 0.65);
+      --shadow-card: 0 10px 26px -10px rgba(0, 0, 0, 0.55);
+
+      /* Static Floating Overlays (Spotlight & Jarvis Drawer — safe for backdrop-filter) */
+      --obsidian-bg: rgba(13, 15, 20, 0.82);
+      --obsidian-border: rgba(255, 255, 255, 0.13);
+      --obsidian-specular: inset 0 1px 0 rgba(255, 255, 255, 0.15);
+      --obsidian-shadow: 0 28px 72px -12px rgba(0, 0, 0, 0.65);
+
+      /* DORFic Safety Orange */
+      --orange: #FF5500;
+      --orange-bright: #FF7A00;
+      --orange-grad: linear-gradient(135deg, #FF5500 0%, #FF7A00 100%);
+      --orange-soft: rgba(255, 85, 0, 0.14);
+
+      /* Ink & Typography */
+      --ink-1: #F3F5F8;
+      --ink-2: #9CA3AF;
+      --ink-3: #6B7280;
+      --ink-inv: #F3F5F8;
+
+      /* Subtle Hexagonal Micro-Grid for Sidebar Margin */
+      --hex-grid: url("data:image/svg+xml,%3Csvg width='24' height='21' viewBox='0 0 24 21' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M6 0L18 0L24 10.5L18 21L6 21L0 10.5Z' fill='none' stroke='%23FFFFFF' stroke-opacity='0.032' stroke-width='0.75'/%3E%3C/svg%3E");
+
+      /* Spring Physics & Layout */
+      --spring: cubic-bezier(0.22, 1, 0.36, 1);
+      --dur-fast: 180ms;
+      --dur-med: 320ms;
+      --toolbar-h: 54px;
+      --sidebar-w: 268px;
+
+      --font-ui: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", sans-serif;
+      --font-mono: "JetBrains Mono", "SF Mono", ui-monospace, monospace;
+    }
+
+    /* Daylight Titanium Theme */
+    [data-theme="light"] {
+      --bg-canvas: #E5E7EB;
+      --bg-chrome: #F8F9FA;
+      --bg-viewport: #F8F9FA;
+      --bg-surface: #FFFFFF;
+      --bg-surface-elevated: #FFFFFF;
+
+      --chrome-grad: linear-gradient(180deg, rgba(255, 255, 255, 0.94) 0%, rgba(244, 245, 247, 0.96) 100%);
+      --card-grad: linear-gradient(180deg, rgba(255, 255, 255, 0.94) 0%, rgba(246, 247, 249, 0.96) 100%);
+      --capsule-grad: linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(245, 246, 248, 0.98) 100%);
+      --control-bg: rgba(15, 17, 21, 0.048);
+      --control-hover: rgba(15, 17, 21, 0.085);
+      --thumb-bg: linear-gradient(180deg, #FFFFFF 0%, #F7F8FA 100%);
+
+      --border-hairline: rgba(15, 17, 21, 0.08);
+      --border-specular: rgba(255, 255, 255, 0.85);
+      --border-strong: rgba(15, 17, 21, 0.14);
+      --specular-top: inset 0 1px 0 rgba(255, 255, 255, 0.95);
+      --shadow-ambient: 0 14px 36px -12px rgba(15, 17, 21, 0.10), 0 1px 3px rgba(15, 17, 21, 0.04);
+      --shadow-card: 0 8px 20px -8px rgba(15, 17, 21, 0.08), 0 1px 2px rgba(15, 17, 21, 0.04);
+
+      --ink-1: #16181D;
+      --ink-2: #525864;
+      --ink-3: #838A96;
+
+      --hex-grid: url("data:image/svg+xml,%3Csvg width='24' height='21' viewBox='0 0 24 21' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M6 0L18 0L24 10.5L18 21L6 21L0 10.5Z' fill='none' stroke='%2316181D' stroke-opacity='0.032' stroke-width='0.75'/%3E%3C/svg%3E");
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: var(--font-ui);
+      background: var(--bg-canvas);
+      color: var(--ink-1);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      user-select: none;
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* ==========================================================================
+       SHELL & FRAMELESS TOP CHROME
+       ========================================================================== */
+    .browser-shell {
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      padding: 8px;
+      gap: 8px;
+      background: var(--bg-canvas);
+    }
+
+    .topbar {
+      height: var(--toolbar-h);
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      padding: 0 12px;
+      gap: 12px;
+      border-radius: 16px;
+      background: var(--chrome-grad);
+      border: 1px solid var(--border-hairline);
+      box-shadow: var(--specular-top), var(--shadow-card);
+      z-index: 30;
+      contain: layout style;
+    }
+
+    .tb-left, .tb-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .tb-right { justify-content: flex-end; }
+
+    /* macOS Traffic Light Micro-Dots */
+    .traffic-lights {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 0 8px 0 2px;
+      margin-right: 4px;
+    }
+
+    .tl-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      border: 0.5px solid rgba(0, 0, 0, 0.2);
+      background: rgba(133, 139, 150, 0.38);
+      cursor: pointer;
+      transition: transform var(--dur-fast) var(--spring), background-color var(--dur-fast) ease;
+    }
+
+    .traffic-lights:hover .tl-dot[data-browser-action="window-close"] { background: #FF5F57; }
+    .traffic-lights:hover .tl-dot[data-browser-action="window-minimize"] { background: #FEBC2E; }
+    .traffic-lights:hover .tl-dot[data-browser-action="window-maximize"] { background: #28C840; }
+    .tl-dot:active { transform: scale(0.86); }
+
+    /* Navigation Pill Group */
+    .nav-pill-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      padding: 3px;
+      border-radius: 9999px;
+      background: var(--control-bg);
+      border: 1px solid var(--border-hairline);
+    }
+
+    .icon-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 9999px;
+      border: none;
+      background: transparent;
+      color: var(--ink-2);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background-color var(--dur-fast) ease, color var(--dur-fast) ease, transform var(--dur-fast) var(--spring);
+    }
+
+    .icon-btn svg { width: 15px; height: 15px; stroke-width: 1.75; }
+    .icon-btn:hover:not(:disabled) { background: var(--control-hover); color: var(--ink-1); }
+    .icon-btn:active:not(:disabled) { transform: scale(0.92); }
+    .icon-btn:disabled { opacity: 0.3; cursor: default; }
+    .icon-btn.active { background: var(--orange-soft); color: var(--orange); }
+    .icon-btn.spinning svg { animation: spin360 0.6s var(--spring); }
+    @keyframes spin360 { to { transform: rotate3d(0, 0, 1, 360deg); } }
+
+    /* Centered Floating Omnibox (Zero box-shadow animation; uses ::after opacity) */
+    .omnibox {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      width: 460px;
+      max-width: 48vw;
+      height: 38px;
+      padding: 0 6px 0 14px;
+      border-radius: 9999px;
+      background: var(--bg-surface-elevated);
+      border: 1px solid var(--border-hairline);
+      box-shadow: var(--specular-top);
+      transition: max-width var(--dur-med) var(--spring), width var(--dur-med) var(--spring), border-color var(--dur-fast) ease;
+    }
+
+    .omnibox::after {
+      content: '';
+      position: absolute;
+      inset: -1px;
+      border-radius: inherit;
+      pointer-events: none;
+      border: 1.5px solid rgba(255, 85, 0, 0.65);
+      box-shadow: 0 0 0 3px rgba(255, 85, 0, 0.18), 0 8px 24px -6px rgba(255, 85, 0, 0.28);
+      opacity: 0;
+      transition: opacity var(--dur-fast) ease;
+    }
+
+    .omnibox:focus-within {
+      width: 560px;
+      max-width: 56vw;
+      border-color: transparent;
+    }
+
+    .omnibox:focus-within::after { opacity: 1; }
+
+    .omni-lock { width: 13px; height: 13px; color: var(--ink-3); flex-shrink: 0; }
+
+    .omni-input {
+      flex: 1;
+      border: none;
+      outline: none;
+      background: transparent;
+      font-family: var(--font-ui);
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--ink-1);
+      text-align: center;
+      min-width: 0;
+    }
+
+    .omnibox:focus-within .omni-input { text-align: left; font-weight: 400; }
+    .omni-input::placeholder { color: var(--ink-3); }
+
+    .kbd-badge {
+      padding: 3px 7px;
+      border-radius: 7px;
+      border: 1px solid var(--border-hairline);
+      background: var(--control-bg);
+      color: var(--ink-2);
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color var(--dur-fast) ease, color var(--dur-fast) ease;
+    }
+
+    .kbd-badge:hover { background: var(--orange-soft); color: var(--orange); }
+
+    /* Pure GPU-Composited Jarvis Circular Ring Visualizer (No SVG filters) */
+    .jarvis-ring-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: none;
+      background: transparent;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .jarvis-ring {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: conic-gradient(from 0deg, #FF5500, #FF9A3D, rgba(255, 85, 0, 0.25), #FF5500);
+      padding: 2.2px;
+      will-change: transform;
+      animation: gpuSpin 6s linear infinite;
+      transition: transform var(--dur-fast) var(--spring);
+    }
+
+    .jarvis-ring-core {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background: var(--bg-surface-elevated);
+      display: block;
+    }
+
+    .jarvis-ring-btn::after {
+      content: '';
+      position: absolute;
+      inset: 2px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 85, 0, 0.45) 0%, transparent 72%);
+      opacity: 0.45;
+      pointer-events: none;
+      transition: opacity var(--dur-fast) ease, transform var(--dur-fast) var(--spring);
+    }
+
+    .jarvis-ring-btn:hover::after,
+    .jarvis-ring-btn.active::after,
+    .jarvis-ring-btn.streaming::after {
+      opacity: 1;
+      transform: scale(1.25);
+    }
+
+    .jarvis-ring-btn.streaming .jarvis-ring {
+      animation: gpuSpinFast 1.1s linear infinite;
+    }
+
+    @keyframes gpuSpin {
+      from { transform: rotate3d(0, 0, 1, 0deg); }
+      to { transform: rotate3d(0, 0, 1, 360deg); }
+    }
+    @keyframes gpuSpinFast {
+      0% { transform: rotate3d(0, 0, 1, 0deg) scale(0.95); }
+      50% { transform: rotate3d(0, 0, 1, 180deg) scale(1.1); }
+      100% { transform: rotate3d(0, 0, 1, 360deg) scale(0.95); }
+    }
+
+    /* ==========================================================================
+       WORKSPACE: COLLAPSIBLE SIDEBAR + VIEWPORT
+       ========================================================================== */
+    .workspace {
+      flex: 1;
+      display: flex;
+      gap: 8px;
+      min-height: 0;
+      position: relative;
+    }
+
+    .sidebar {
+      width: var(--sidebar-w);
+      flex-shrink: 0;
+      border-radius: 18px;
+      background-color: var(--bg-chrome);
+      background-image: var(--hex-grid), var(--chrome-grad);
+      border: 1px solid var(--border-hairline);
+      box-shadow: var(--specular-top), var(--shadow-ambient);
+      overflow: hidden;
+      contain: layout style;
+      transition: width var(--dur-med) var(--spring), margin-right var(--dur-med) var(--spring), opacity var(--dur-fast) ease, border-color var(--dur-fast) ease;
+    }
+
+    .sidebar.collapsed {
+      width: 0;
+      margin-right: -8px;
+      opacity: 0;
+      border-color: transparent;
+      pointer-events: none;
+    }
+
+    /* Fixed-width inner shell prevents text/button reflow during sidebar collapse */
+    .sidebar-inner {
+      width: 244px;
+      height: 100%;
+      margin: 0 auto;
+      padding: 12px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Dynamic GPU-Composited Sliding Segmented Control */
+    .segmented {
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      padding: 3px;
+      border-radius: 12px;
+      background: var(--control-bg);
+      border: 1px solid var(--border-hairline);
+    }
+
+    .seg-thumb {
+      position: absolute;
+      top: 3px;
+      left: 0;
+      height: calc(100% - 6px);
+      border-radius: 9px;
+      background: var(--thumb-bg);
+      border: 1px solid var(--border-hairline);
+      box-shadow: var(--specular-top), 0 2px 8px rgba(0, 0, 0, 0.14);
+      transform: translate3d(var(--tx, 3px), 0, 0);
+      width: var(--tw, 74px);
+      will-change: transform;
+      transition: transform var(--dur-med) var(--spring), width var(--dur-med) var(--spring);
+      pointer-events: none;
+    }
+
+    .seg-btn {
+      position: relative;
+      z-index: 1;
+      height: 27px;
+      border: none;
+      background: transparent;
+      font-family: var(--font-ui);
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--ink-2);
+      cursor: pointer;
+      transition: color var(--dur-fast) ease;
+    }
+
+    .seg-btn.active { color: var(--ink-1); font-weight: 600; }
+
+    /* Pinned Quick Icons */
+    .pinned-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 7px;
+    }
+
+    .pinned-app {
+      height: 40px;
+      border-radius: 12px;
+      border: 1px solid var(--border-hairline);
+      background: var(--control-bg);
+      color: var(--ink-2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background-color var(--dur-fast) ease, color var(--dur-fast) ease, border-color var(--dur-fast) ease, transform var(--dur-fast) var(--spring);
+    }
+
+    .pinned-app:hover {
+      background: var(--orange-soft);
+      border-color: rgba(255, 85, 0, 0.35);
+      color: var(--orange);
+      transform: translate3d(0, -1px, 0);
+    }
+
+    .pinned-app:active {
+      transform: scale(0.95);
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 2px 4px 0;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--ink-3);
+    }
+
+    /* Vertical Tab List — Zero Scrollbar Gutter Jitter */
+    .tab-list {
+      position: relative;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding: 2px 1px;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+      contain: layout style;
+    }
+
+    .tab-list::-webkit-scrollbar { display: none; }
+
+    /* Single Persistent GPU-Composited Sliding Active Tab Pill */
+    .tab-active-pill {
+      position: absolute;
+      top: 0;
+      left: 1px;
+      right: 1px;
+      height: 36px;
+      border-radius: 11px;
+      background: var(--bg-surface-elevated);
+      border: 1px solid var(--border-hairline);
+      box-shadow: var(--specular-top), 0 2px 8px rgba(0, 0, 0, 0.12);
+      transform: translate3d(0, var(--ty, 2px), 0);
+      opacity: 0;
+      pointer-events: none;
+      will-change: transform, opacity;
+      transition: transform 280ms var(--spring), height 220ms var(--spring), opacity 180ms ease;
+      z-index: 0;
+    }
+
+    .tab-active-pill.visible { opacity: 1; }
+
+    .tab-active-pill::before {
+      content: '';
+      position: absolute;
+      left: 3px;
+      top: 50%;
+      width: 3px;
+      height: 18px;
+      border-radius: 99px;
+      background: var(--orange-grad);
+      transform: translate3d(0, -50%, 0);
+    }
+
+    .tab-item {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      height: 36px;
+      flex-shrink: 0;
+      padding: 0 9px 0 14px;
+      border-radius: 11px;
+      border: 1px solid transparent;
+      color: var(--ink-2);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      will-change: transform, opacity;
+      transition: background-color var(--dur-fast) ease, color var(--dur-fast) ease, transform 200ms var(--spring), opacity 180ms ease;
+    }
+
+    .tab-item:hover:not(.active) {
+      background: var(--control-bg);
+      color: var(--ink-1);
+    }
+
+    .tab-item.active {
+      color: var(--ink-1);
+    }
+
+    .tab-item.tab-entering {
+      animation: tabNodeEnter 220ms var(--spring) both;
+    }
+
+    .tab-item.tab-closing {
+      opacity: 0;
+      transform: translate3d(-8px, 0, 0) scale(0.96);
+      pointer-events: none;
+    }
+
+    @keyframes tabNodeEnter {
+      from { opacity: 0; transform: translate3d(0, -6px, 0) scale(0.97); }
+      to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+    }
+
+    .tab-dot {
+      width: 6.5px;
+      height: 6.5px;
+      border-radius: 50%;
+      background: var(--border-strong);
+      flex-shrink: 0;
+      transition: background-color var(--dur-fast) ease;
+    }
+
+    .tab-item.active .tab-dot { background: var(--orange); }
+
+    .tab-title {
+      flex: 1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .tab-close {
+      width: 19px;
+      height: 19px;
+      border-radius: 6px;
+      border: none;
+      background: transparent;
+      color: var(--ink-3);
+      font-size: 11px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      cursor: pointer;
+      transition: opacity var(--dur-fast) ease, background-color var(--dur-fast) ease, color var(--dur-fast) ease;
+    }
+
+    .tab-item:hover .tab-close { opacity: 1; }
+    .tab-close:hover { background: var(--control-hover); color: var(--ink-1); }
+
+    .new-tab-pill {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      height: 36px;
+      border-radius: 9999px;
+      border: 1px dashed var(--border-strong);
+      background: var(--control-bg);
+      color: var(--ink-2);
+      font-family: var(--font-ui);
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color var(--dur-fast) ease, color var(--dur-fast) ease, border-color var(--dur-fast) ease, transform var(--dur-fast) var(--spring);
+    }
+
+    .new-tab-pill:hover {
+      border-style: solid;
+      border-color: rgba(255, 85, 0, 0.45);
+      background: var(--orange-soft);
+      color: var(--orange);
+    }
+    .new-tab-pill:active { transform: scale(0.98); }
+
+    .sidebar-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 10px;
+      border-top: 1px solid var(--border-hairline);
+      font-size: 11px;
+      color: var(--ink-3);
+    }
+
+    .tls-badge { display: inline-flex; align-items: center; gap: 6px; }
+    .tls-dot { width: 6px; height: 6px; border-radius: 50%; background: #22C55E; }
+
+    .mini-pill-btn {
+      height: 24px;
+      padding: 0 9px;
+      border-radius: 9999px;
+      border: 1px solid var(--border-hairline);
+      background: var(--control-bg);
+      color: var(--ink-2);
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color var(--dur-fast) ease, color var(--dur-fast) ease;
+    }
+
+    .mini-pill-btn:hover, .mini-pill-btn.active {
+      background: var(--orange);
+      color: #FFFFFF;
+      border-color: transparent;
+    }
+
+    /* ==========================================================================
+       MAIN VIEWPORT & PERSISTENT PRE-MOUNTED VIEW LAYERS
+       ========================================================================== */
+    .viewport {
+      flex: 1;
+      min-width: 0;
+      min-height: 0;
+      border-radius: 18px;
+      background: var(--bg-viewport);
+      border: 1px solid var(--border-hairline);
+      box-shadow: var(--shadow-ambient);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .view-layer {
+      position: absolute;
+      inset: 0;
+      overflow-y: auto;
+      overflow-x: hidden;
+      opacity: 0;
+      pointer-events: none;
+      transform: translate3d(0, 6px, 0);
+      will-change: opacity, transform;
+      transition: opacity 220ms ease, transform 280ms var(--spring);
+    }
+
+    .view-layer.active {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translate3d(0, 0, 0);
+      z-index: 2;
+    }
+
+    .dual-capsule.pulse-focus {
+      animation: capsuleMicroPulse 320ms var(--spring);
+    }
+
+    @keyframes capsuleMicroPulse {
+      0% { transform: translate3d(0, 0, 0) scale(1); }
+      45% { transform: translate3d(0, -2px, 0) scale(1.012); }
+      100% { transform: translate3d(0, 0, 0) scale(1); }
+    }
+
+    .viewport-scroll {
+      flex: 1;
+      overflow-y: auto;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    .tab-pane-enter {
+      animation: paneEnter 260ms var(--spring) both;
+    }
+
+    @keyframes paneEnter {
+      from { opacity: 0; transform: translate3d(0, 8px, 0); }
+      to { opacity: 1; transform: translate3d(0, 0, 0); }
+    }
+
+    /* ==========================================================================
+       START PAGE — PURE CSS GPU-COMPOSITED OPTICAL RINGS (ZERO SVG BLUR)
+       ========================================================================== */
+    .start-page {
+      min-height: 100%;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 52px 28px 72px;
+      overflow: hidden;
+      background: var(--bg-viewport);
+    }
+
+    /* Isolated GPU Layer for Rotating Optical Rings */
+    .optical-stage {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      contain: strict;
+      z-index: 0;
+    }
+
+    /* Static ambient radial glow (no blur filter, pure gradient) */
+    .optical-ambient {
+      position: absolute;
+      top: -120px;
+      left: 50%;
+      width: 900px;
+      height: 520px;
+      transform: translate3d(-50%, 0, 0);
+      background: radial-gradient(ellipse at center, rgba(255, 85, 0, 0.13) 0%, rgba(255, 122, 0, 0.04) 42%, transparent 72%);
+      pointer-events: none;
+    }
+
+    [data-theme="light"] .optical-ambient {
+      background: radial-gradient(ellipse at center, rgba(255, 85, 0, 0.11) 0%, rgba(255, 122, 0, 0.03) 42%, transparent 72%);
+    }
+
+    .opt-ring {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      border-radius: 50%;
+      pointer-events: none;
+      will-change: transform;
+      /* Thin 1px optical ring using CSS mask — pure GPU rotation */
+      -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 1.5px), #000 calc(100% - 1px));
+      mask: radial-gradient(farthest-side, transparent calc(100% - 1.5px), #000 calc(100% - 1px));
+    }
+
+    .opt-ring-1 {
+      width: 520px;
+      height: 520px;
+      margin: -260px 0 0 -260px;
+      background: conic-gradient(from 0deg, rgba(255, 85, 0, 0.52) 0deg, rgba(255, 122, 0, 0.12) 95deg, transparent 175deg, rgba(255, 85, 0, 0.34) 260deg, transparent 340deg);
+      animation: ringSpinCW 38s linear infinite;
+    }
+
+    .opt-ring-2 {
+      width: 720px;
+      height: 720px;
+      margin: -360px 0 0 -360px;
+      background: conic-gradient(from 110deg, rgba(255, 85, 0, 0.34) 0deg, transparent 110deg, rgba(255, 122, 0, 0.22) 220deg, transparent 310deg);
+      animation: ringSpinCCW 54s linear infinite;
+    }
+
+    .opt-ring-3 {
+      width: 360px;
+      height: 360px;
+      margin: -180px 0 0 -180px;
+      background: conic-gradient(from 40deg, rgba(255, 85, 0, 0.28) 0deg, transparent 85deg, rgba(255, 138, 0, 0.18) 190deg, transparent 290deg);
+      animation: ringSpinCW 28s linear infinite;
+    }
+
+    @keyframes ringSpinCW {
+      from { transform: rotate3d(0, 0, 1, 0deg); }
+      to { transform: rotate3d(0, 0, 1, 360deg); }
+    }
+    @keyframes ringSpinCCW {
+      from { transform: rotate3d(0, 0, 1, 360deg); }
+      to { transform: rotate3d(0, 0, 1, 0deg); }
+    }
+
+    .start-inner {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 760px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 28px;
+    }
+
+    .hero-header { text-align: center; }
+    .hero-clock {
+      font-size: clamp(42px, 5.2vw, 62px);
+      font-weight: 700;
+      letter-spacing: -0.04em;
+      line-height: 1.05;
+    }
+    .hero-sub {
+      margin-top: 8px;
+      font-size: 14.5px;
+      color: var(--ink-2);
+    }
+
+    /* Start Page Search / Ask Jarvis Capsule (NO backdrop-filter over moving rings) */
+    .dual-capsule {
+      position: relative;
+      width: 100%;
+      max-width: 640px;
+      padding: 12px;
+      border-radius: 24px;
+      background: var(--capsule-grad);
+      border: 1px solid var(--border-hairline);
+      box-shadow: var(--specular-top), var(--shadow-ambient);
+      contain: layout style;
+      transition: transform var(--dur-med) var(--spring);
+    }
+
+    /* Dedicated GPU-composited opacity-only focus & mode-switch glow */
+    .dual-capsule::after {
+      content: '';
+      position: absolute;
+      inset: -1px;
+      border-radius: inherit;
+      pointer-events: none;
+      border: 1.5px solid rgba(255, 85, 0, 0.58);
+      box-shadow: 0 0 0 3px rgba(255, 85, 0, 0.16), 0 18px 40px -12px rgba(255, 85, 0, 0.28);
+      opacity: 0;
+      transition: opacity var(--dur-med) var(--spring);
+    }
+
+    .dual-capsule:focus-within {
+      transform: translate3d(0, -2px, 0);
+    }
+
+    .dual-capsule:focus-within::after,
+    .dual-capsule.jarvis-mode::after {
+      opacity: 1;
+    }
+
+    .dual-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 2px 6px 12px;
+    }
+
+    /* Butter-Smooth Sliding Segmented Control ("Web Search" | "Ask Jarvis") */
+    .mode-switch {
+      position: relative;
+      display: inline-grid;
+      grid-template-columns: auto auto;
+      padding: 3px;
+      border-radius: 9999px;
+      background: var(--control-bg);
+      border: 1px solid var(--border-hairline);
+    }
+
+    .mode-switch .seg-thumb {
+      border-radius: 9999px;
+    }
+
+    .mode-btn {
+      position: relative;
+      z-index: 1;
+      height: 28px;
+      padding: 0 16px;
+      border: none;
+      background: transparent;
+      font-family: var(--font-ui);
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--ink-2);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: color var(--dur-fast) ease;
+    }
+
+    .mode-btn.active { color: var(--ink-1); font-weight: 600; }
+
+    .dual-input-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 6px 6px 16px;
+      border-radius: 16px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+    }
+
+    .dual-input-row input {
+      flex: 1;
+      border: none;
+      outline: none;
+      background: transparent;
+      font-family: var(--font-ui);
+      font-size: 14.5px;
+      color: var(--ink-1);
+      transition: opacity 150ms ease;
+    }
+
+    .dual-input-row input::placeholder { color: var(--ink-3); }
+    .dual-input-row input.morphing { opacity: 0.45; }
+
+    /* Primary Orange CTA Pill with Smooth Text Morph */
+    .orange-pill-btn {
+      height: 36px;
+      padding: 0 18px;
+      border-radius: 9999px;
+      border: none;
+      background: var(--orange-grad);
+      color: #FFFFFF;
+      font-family: var(--font-ui);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.32), 0 6px 16px -4px rgba(255, 85, 0, 0.42);
+      transition: transform var(--dur-fast) var(--spring), opacity var(--dur-fast) ease;
+    }
+
+    .orange-pill-btn:hover { transform: translate3d(0, -1px, 0); }
+    .orange-pill-btn:active { transform: translate3d(0, 0, 0) scale(0.96); }
+    .orange-pill-btn.morphing { opacity: 0.7; transform: scale(0.95); }
+
+    /* 6 Beveled Speed-Dial Tiles — Compositor-Only Hover/Active Physics */
+    .speed-dial-grid {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+
+    .dial-tile {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 16px 18px;
+      border-radius: 18px;
+      background: var(--card-grad);
+      border: 1px solid var(--border-hairline);
+      box-shadow: var(--specular-top), var(--shadow-card);
+      cursor: pointer;
+      overflow: hidden;
+      contain: layout style paint;
+      will-change: transform;
+      transition: transform var(--dur-med) var(--spring);
+    }
+
+    /* Dedicated Orange Edge-Glow & Top Specular Highlight (Opacity-only animation) */
+    .dial-tile::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      border: 1px solid rgba(255, 85, 0, 0.42);
+      box-shadow: inset 0 1px 0 rgba(255, 138, 0, 0.35);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity var(--dur-fast) ease;
+    }
+
+    .dial-tile::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 14%;
+      right: 14%;
+      height: 2px;
+      border-radius: 99px;
+      background: var(--orange-grad);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity var(--dur-fast) ease;
+    }
+
+    .dial-tile:hover {
+      transform: translate3d(0, -3px, 0);
+    }
+
+    .dial-tile:hover::before,
+    .dial-tile:hover::after {
+      opacity: 1;
+    }
+
+    .dial-tile:active {
+      transform: translate3d(0, 0, 0) scale(0.985);
+    }
+
+    .dial-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: var(--control-bg);
+      border: 1px solid var(--border-hairline);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--ink-1);
+      flex-shrink: 0;
+      transition: color var(--dur-fast) ease, background-color var(--dur-fast) ease;
+    }
+
+    .dial-tile:hover .dial-icon {
+      color: var(--orange);
+      background: var(--orange-soft);
+    }
+
+    .dial-meta { min-width: 0; }
+    .dial-title { font-size: 13.5px; font-weight: 600; color: var(--ink-1); }
+    .dial-sub {
+      font-size: 11.5px;
+      color: var(--ink-3);
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* ==========================================================================
+       ARCHITECTURE & TELEMETRY PAGES
+       ========================================================================== */
+    .editorial-page {
+      max-width: 880px;
+      margin: 0 auto;
+      padding: 48px 32px 72px;
+    }
+
+    .eyebrow {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--orange);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    .page-h1 {
+      font-size: clamp(28px, 3.6vw, 40px);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.12;
+      margin-bottom: 14px;
+    }
+
+    .page-lead {
+      font-size: 15px;
+      line-height: 1.65;
+      color: var(--ink-2);
+      max-width: 650px;
+      margin-bottom: 32px;
+    }
+
+    .spec-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .spec-card {
+      padding: 20px;
+      border-radius: 18px;
+      background: var(--card-grad);
+      border: 1px solid var(--border-hairline);
+      box-shadow: var(--specular-top);
+      contain: layout style paint;
+      transition: transform var(--dur-med) var(--spring);
+    }
+
+    .spec-card:hover { transform: translate3d(0, -2px, 0); }
+
+    .spark-canvas {
+      width: 100%;
+      height: 92px;
+      display: block;
+      margin-top: 12px;
+    }
+
+    /* ==========================================================================
+       STATIC FLOATING OVERLAYS (Safe for backdrop-filter: blur(20px))
+       ========================================================================== */
+    .jarvis-drawer {
+      position: fixed;
+      top: 10px;
+      right: 10px;
+      bottom: 10px;
+      width: min(390px, calc(100vw - 20px));
+      border-radius: 20px;
+      background: var(--obsidian-bg);
+      backdrop-filter: blur(20px) saturate(160%);
+      -webkit-backdrop-filter: blur(20px) saturate(160%);
+      border: 1px solid var(--obsidian-border);
+      box-shadow: var(--obsidian-specular), var(--obsidian-shadow);
+      color: var(--ink-inv);
+      display: flex;
+      flex-direction: column;
+      z-index: 70;
+      transform: translate3d(calc(100% + 28px), 0, 0);
+      opacity: 0;
+      pointer-events: none;
+      will-change: transform, opacity;
+      transition: transform var(--dur-med) var(--spring), opacity var(--dur-fast) ease;
+      overflow: hidden;
+    }
+
+    .jarvis-drawer.open {
+      transform: translate3d(0, 0, 0);
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .jarvis-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 18px 14px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+    }
+
+    .jarvis-id { display: flex; align-items: center; gap: 11px; }
+
+    .jarvis-orbital {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: conic-gradient(from 0deg, #FF5500, #FF9A3D, rgba(255, 85, 0, 0.2), #FF5500);
+      padding: 2.5px;
+      will-change: transform;
+      animation: gpuSpin 5s linear infinite;
+    }
+
+    .jarvis-orbital.streaming { animation: gpuSpinFast 1s linear infinite; }
+
+    .jarvis-orbital-inner {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background: #101217;
+      display: block;
+    }
+
+    .model-badge {
+      padding: 4px 10px;
+      border-radius: 9999px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.06);
+      color: #E5E7EB;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      cursor: pointer;
+    }
+
+    .context-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 16px;
+      background: rgba(255, 255, 255, 0.03);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+      font-size: 11.5px;
+    }
+
+    .context-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 4px 10px;
+      border-radius: 9999px;
+      border: 1px solid rgba(255, 85, 0, 0.4);
+      background: rgba(255, 85, 0, 0.15);
+      color: #FFB380;
+      font-family: var(--font-ui);
+      font-size: 11px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .context-toggle.off {
+      border-color: rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.05);
+      color: #9CA3AF;
+    }
+
+    .context-tab-name {
+      color: #9CA3AF;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 170px;
+    }
+
+    .quick-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 12px 16px 6px;
+    }
+
+    .q-chip {
+      padding: 6px 11px;
+      border-radius: 9999px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.05);
+      color: #E5E7EB;
+      font-family: var(--font-ui);
+      font-size: 11.5px;
+      cursor: pointer;
+      transition: background-color var(--dur-fast) ease, border-color var(--dur-fast) ease;
+    }
+
+    .q-chip:hover {
+      background: rgba(255, 85, 0, 0.22);
+      border-color: rgba(255, 85, 0, 0.5);
+    }
+
+    .jarvis-feed {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      font-size: 13px;
+      line-height: 1.55;
+    }
+
+    .j-msg {
+      padding: 11px 14px;
+      border-radius: 15px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      color: #E5E7EB;
+    }
+
+    .j-msg.user {
+      align-self: flex-end;
+      background: rgba(255, 85, 0, 0.22);
+      border-color: rgba(255, 122, 0, 0.36);
+      color: #FFFFFF;
+      max-width: 86%;
+    }
+
+    .action-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 8px;
+      padding: 4px 10px;
+      border-radius: 9999px;
+      background: rgba(255, 85, 0, 0.18);
+      border: 1px solid rgba(255, 85, 0, 0.45);
+      color: #FFA366;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      cursor: pointer;
+    }
+
+    .jarvis-form {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 14px;
+      border-top: 1px solid rgba(255, 255, 255, 0.09);
+    }
+
+    .jarvis-form input {
+      flex: 1;
+      height: 38px;
+      padding: 0 14px;
+      border-radius: 9999px;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      background: rgba(255, 255, 255, 0.07);
+      color: #FFFFFF;
+      font-family: var(--font-ui);
+      font-size: 13px;
+      outline: none;
+    }
+
+    .jarvis-form input:focus { border-color: #FF6B1A; }
+
+    /* Spotlight Command Palette (⌘K) */
+    .spotlight-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.42);
+      z-index: 80;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding-top: 13vh;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity var(--dur-fast) ease;
+    }
+
+    .spotlight-backdrop.open { opacity: 1; pointer-events: auto; }
+
+    .spotlight {
+      width: min(560px, 92vw);
+      border-radius: 20px;
+      background: var(--obsidian-bg);
+      backdrop-filter: blur(20px) saturate(160%);
+      -webkit-backdrop-filter: blur(20px) saturate(160%);
+      border: 1px solid var(--obsidian-border);
+      box-shadow: var(--obsidian-specular), var(--obsidian-shadow);
+      color: var(--ink-inv);
+      overflow: hidden;
+      transform: translate3d(0, -10px, 0) scale(0.97);
+      will-change: transform, opacity;
+      transition: transform var(--dur-med) var(--spring);
+    }
+
+    .spotlight-backdrop.open .spotlight { transform: translate3d(0, 0, 0) scale(1); }
+
+    .sp-head {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 15px 18px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+    }
+
+    .sp-input {
+      flex: 1;
+      border: none;
+      outline: none;
+      background: transparent;
+      color: #FFFFFF;
+      font-family: var(--font-ui);
+      font-size: 15px;
+    }
+
+    .sp-list { max-height: 320px; overflow-y: auto; padding: 6px; }
+
+    .sp-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 13px;
+      border-radius: 11px;
+      font-size: 13px;
+      color: #E5E7EB;
+      cursor: pointer;
+    }
+
+    .sp-item.selected, .sp-item:hover { background: rgba(255, 85, 0, 0.24); color: #FFFFFF; }
+    .sp-meta { font-family: var(--font-mono); font-size: 10.5px; color: #9CA3AF; }
+
+    /* Bottom-Right Bridge Log Popover */
+    .bridge-popover {
+      position: fixed;
+      right: 14px;
+      bottom: 14px;
+      width: min(370px, calc(100vw - 28px));
+      max-height: 230px;
+      border-radius: 16px;
+      background: var(--obsidian-bg);
+      backdrop-filter: blur(20px) saturate(160%);
+      -webkit-backdrop-filter: blur(20px) saturate(160%);
+      border: 1px solid var(--obsidian-border);
+      box-shadow: var(--obsidian-specular), var(--obsidian-shadow);
+      color: #E5E7EB;
+      display: flex;
+      flex-direction: column;
+      z-index: 65;
+      opacity: 0;
+      transform: translate3d(0, 10px, 0) scale(0.98);
+      pointer-events: none;
+      will-change: transform, opacity;
+      transition: opacity var(--dur-fast) ease, transform var(--dur-med) var(--spring);
+    }
+
+    .bridge-popover.open {
+      opacity: 1;
+      transform: translate3d(0, 0, 0) scale(1);
+      pointer-events: auto;
+    }
+
+    .bridge-log {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 11px;
+    }
+
+    .bridge-row {
+      padding: 6px 8px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.05);
+      border-left: 2px solid var(--orange);
+    }
+
+    @media (max-width: 860px) {
+      .sidebar { position: absolute; top: 0; bottom: 0; left: 0; z-index: 25; }
+      .speed-dial-grid { grid-template-columns: repeat(2, 1fr); }
+      .omnibox, .omnibox:focus-within { width: 100%; max-width: 100%; }
+      .hide-sm { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="browser-shell">
+    <!-- ======================================================================
+         FRAMELESS TOP CHROME
+         ====================================================================== -->
+    <header class="topbar">
+      <div class="tb-left">
+        <div class="traffic-lights" aria-label="Window Controls">
+          <button class="tl-dot" title="Close" data-browser-action="window-close"></button>
+          <button class="tl-dot" title="Minimize" data-browser-action="window-minimize"></button>
+          <button class="tl-dot" title="Maximize" data-browser-action="window-maximize"></button>
+        </div>
+
+        <button class="icon-btn" id="btnSidebar" title="Toggle Sidebar" data-browser-action="toggle-sidebar">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="4" width="18" height="16" rx="3"/><line x1="9" y1="4" x2="9" y2="20"/></svg>
+        </button>
+
+        <div class="nav-pill-group">
+          <button class="icon-btn" id="btnBack" title="Back" data-browser-action="back" disabled>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M15 18l-6-6 6-6"/></svg>
+          </button>
+          <button class="icon-btn" id="btnForward" title="Forward" data-browser-action="forward" disabled>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M9 18l6-6-6-6"/></svg>
+          </button>
+          <button class="icon-btn" id="btnReload" title="Reload" data-browser-action="reload">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Centered Floating Omnibox -->
+      <form class="omnibox" id="omniboxForm" data-browser-action="navigate">
+        <svg class="omni-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+        <input type="text" class="omni-input" id="omniInput" data-browser-action="navigate" placeholder="Search or enter website name" autocomplete="off" spellcheck="false" />
+        <button type="button" class="kbd-badge hide-sm" id="btnSpotlight" title="Spotlight (⌘K / Ctrl+K)" data-browser-action="open-spotlight">⌘K</button>
+        <button type="button" class="jarvis-ring-btn" id="omniJarvisBtn" title="Ask Jarvis" data-browser-action="toggle-jarvis">
+          <span class="jarvis-ring"><span class="jarvis-ring-core"></span></span>
+        </button>
+      </form>
+
+      <div class="tb-right">
+        <button class="icon-btn" id="btnThemeTop" title="Switch Dark Obsidian / Daylight Titanium" data-browser-action="toggle-theme">
+          <svg id="themeIconSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+        </button>
+        <button class="icon-btn" title="New Tab" data-browser-action="new-tab">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        </button>
+        <button class="icon-btn" id="btnJarvisTop" title="Jarvis AI" data-browser-action="toggle-jarvis">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.5"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- ======================================================================
+         WORKSPACE: COLLAPSIBLE SIDEBAR + VIEWPORT
+         ====================================================================== -->
+    <div class="workspace">
+      <aside class="sidebar" id="sidebar">
+        <div class="sidebar-inner">
+          <!-- Sliding GPU-Composited Workspace Switcher -->
+          <div class="segmented" id="wsSegmented" role="tablist">
+            <div class="seg-thumb" id="wsThumb"></div>
+            <button class="seg-btn active" data-ws="Core">Core</button>
+            <button class="seg-btn" data-ws="Studio">Studio</button>
+            <button class="seg-btn" data-ws="Labs">Labs</button>
+          </div>
+
+          <!-- Pinned Quick Icons -->
+          <div class="pinned-grid">
+            <button class="pinned-app" title="Start Page" data-browser-action="navigate" data-url="aether://start">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>
+            </button>
+            <button class="pinned-app" title="Architecture" data-browser-action="navigate" data-url="https://aether.dev/architecture">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+            </button>
+            <button class="pinned-app" title="Telemetry" data-browser-action="navigate" data-url="aether://telemetry">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><polyline points="22 12 18 12 15 20 9 4 6 12 2 12"/></svg>
+            </button>
+            <button class="pinned-app" title="GitHub" data-browser-action="navigate" data-url="https://github.com">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+            </button>
+          </div>
+
+          <div class="section-head">
+            <span>Open Tabs</span>
+            <span class="mono" id="tabCountBadge">3</span>
+          </div>
+
+          <div class="tab-list" id="tabList">
+            <div class="tab-active-pill" id="tabActivePill"></div>
+          </div>
+
+          <button class="new-tab-pill" data-browser-action="new-tab">
+            <span>+</span><span>New Tab</span>
+          </button>
+
+          <div class="sidebar-footer">
+            <span class="tls-badge mono">
+              <span class="tls-dot"></span>
+              <span>TLS 1.3 · 12ms</span>
+            </span>
+            <button class="mini-pill-btn" id="btnBridgeLog" title="Toggle IPC Bridge Log">IPC</button>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Main Viewport with Persistent Pre-Mounted Views -->
+      <main class="viewport" id="viewport">
+        <!-- View 1: Persistent Start Page (Optical rings never reset on '+') -->
+        <section class="view-layer active" id="viewStart">
+          <div class="start-page">
+            <div class="optical-stage" aria-hidden="true">
+              <div class="optical-ambient"></div>
+              <div class="opt-ring opt-ring-1"></div>
+              <div class="opt-ring opt-ring-2"></div>
+              <div class="opt-ring opt-ring-3"></div>
+            </div>
+
+            <div class="start-inner">
+              <div class="hero-header">
+                <div class="hero-clock mono" id="heroClock">00:00</div>
+                <div class="hero-sub" id="heroWorkspaceSub">Aether Spatial Browser · Core Workspace</div>
+              </div>
+
+              <form class="dual-capsule" id="startCapsuleForm">
+                <div class="dual-top">
+                  <div class="mode-switch" id="modeSwitch">
+                    <div class="seg-thumb" id="modeThumb"></div>
+                    <button type="button" class="mode-btn active" data-mode="web">Web Search</button>
+                    <button type="button" class="mode-btn" data-mode="jarvis">Ask Jarvis</button>
+                  </div>
+                  <span class="mono" style="font-size:11px;color:var(--ink-3);">⌘K Spotlight</span>
+                </div>
+                <div class="dual-input-row">
+                  <input type="text" id="startSearchInput" placeholder="Search the web or enter a URL…" autocomplete="off" />
+                  <button type="submit" class="orange-pill-btn" id="startCtaBtn">Go</button>
+                </div>
+              </form>
+
+              <div class="speed-dial-grid">
+                <div class="dial-tile" data-browser-action="navigate" data-url="https://aether.dev/architecture">
+                  <div class="dial-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg></div>
+                  <div class="dial-meta"><div class="dial-title">Architecture</div><div class="dial-sub">aether.dev/architecture</div></div>
+                </div>
+                <div class="dial-tile" data-browser-action="navigate" data-url="aether://telemetry">
+                  <div class="dial-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><polyline points="22 12 18 12 15 20 9 4 6 12 2 12"/></svg></div>
+                  <div class="dial-meta"><div class="dial-title">Telemetry</div><div class="dial-sub">Live 60 FPS Sparklines</div></div>
+                </div>
+                <div class="dial-tile" data-browser-action="navigate" data-url="https://github.com">
+                  <div class="dial-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg></div>
+                  <div class="dial-meta"><div class="dial-title">GitHub</div><div class="dial-sub">github.com</div></div>
+                </div>
+                <div class="dial-tile" data-browser-action="navigate" data-url="https://aistudio.google.com">
+                  <div class="dial-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M12 3l2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5L12 3z"/></svg></div>
+                  <div class="dial-meta"><div class="dial-title">Google AI Studio</div><div class="dial-sub">aistudio.google.com</div></div>
+                </div>
+                <div class="dial-tile" data-browser-action="navigate" data-url="https://www.electronjs.org/docs">
+                  <div class="dial-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><circle cx="12" cy="12" r="2"/><ellipse cx="12" cy="12" rx="9" ry="4" transform="rotate(30 12 12)"/><ellipse cx="12" cy="12" rx="9" ry="4" transform="rotate(-30 12 12)"/></svg></div>
+                  <div class="dial-meta"><div class="dial-title">Electron Docs</div><div class="dial-sub">electronjs.org/docs</div></div>
+                </div>
+                <div class="dial-tile" data-browser-action="navigate" data-url="https://developer.mozilla.org">
+                  <div class="dial-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></div>
+                  <div class="dial-meta"><div class="dial-title">MDN</div><div class="dial-sub">developer.mozilla.org</div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- View 2: Persistent Architecture Page -->
+        <section class="view-layer" id="viewArch">
+          <div class="editorial-page">
+            <div class="eyebrow">Aether v3 · Engine Architecture</div>
+            <h1 class="page-h1">Electron BaseWindow + Gemini Jarvis</h1>
+            <p class="page-lead">Built for zero-jank 120 Hz rendering: isolated Chromium <code>WebContentsView</code> tabs, a secure <code>window.AetherBridge</code> preload layer, and a main-process Gemini SDK service for Jarvis.</p>
+            <div class="spec-grid">
+              <div class="spec-card">
+                <div class="mono" style="font-size:11px;color:var(--orange);margin-bottom:8px;">01 / COMPOSITOR</div>
+                <h3 style="font-size:15px;margin-bottom:6px;">GPU-Only Motion</h3>
+                <p style="font-size:13px;color:var(--ink-2);line-height:1.55;">All optical rings, sliding tab indicators, hover glows, and drawers animate exclusively via <code>transform: translate3d/rotate3d</code> and <code>opacity</code>.</p>
+              </div>
+              <div class="spec-card">
+                <div class="mono" style="font-size:11px;color:var(--orange);margin-bottom:8px;">02 / ENGINE</div>
+                <h3 style="font-size:15px;margin-bottom:6px;">WebContentsView Tabs</h3>
+                <p style="font-size:13px;color:var(--ink-2);line-height:1.55;">Each tab runs in its own Chromium view whose bounds recalculate cleanly when the sidebar or Jarvis drawer opens.</p>
+              </div>
+              <div class="spec-card">
+                <div class="mono" style="font-size:11px;color:var(--orange);margin-bottom:8px;">03 / JARVIS</div>
+                <h3 style="font-size:15px;margin-bottom:6px;">Main-Process Gemini</h3>
+                <p style="font-size:13px;color:var(--ink-2);line-height:1.55;">Reads active tab text via <code>executeJavaScript</code>, streams tokens over IPC, and executes browser actions via tool calling.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- View 3: Persistent Telemetry Page -->
+        <section class="view-layer" id="viewTelemetry">
+          <div class="editorial-page">
+            <div class="eyebrow">Live Compositor Monitor</div>
+            <h1 class="page-h1">System Telemetry</h1>
+            <p class="page-lead">Real-time 60 FPS canvas sparklines. Automatically pauses <code>requestAnimationFrame</code> whenever you switch away from this tab.</p>
+            <div class="spec-grid">
+              <div class="spec-card">
+                <div style="display:flex;justify-content:space-between;align-items:baseline;">
+                  <span style="font-size:12px;color:var(--ink-3);">Frame Time</span>
+                  <span class="mono" id="valFrame" style="font-size:18px;font-weight:600;color:var(--orange);">8.2 ms</span>
+                </div>
+                <canvas id="canvasFrame" class="spark-canvas"></canvas>
+              </div>
+              <div class="spec-card">
+                <div style="display:flex;justify-content:space-between;align-items:baseline;">
+                  <span style="font-size:12px;color:var(--ink-3);">GPU Compositor</span>
+                  <span class="mono" id="valGpu" style="font-size:18px;font-weight:600;">18%</span>
+                </div>
+                <canvas id="canvasGpu" class="spark-canvas"></canvas>
+              </div>
+              <div class="spec-card">
+                <div style="display:flex;justify-content:space-between;align-items:baseline;">
+                  <span style="font-size:12px;color:var(--ink-3);">Memory</span>
+                  <span class="mono" id="valMem" style="font-size:18px;font-weight:600;">312 MB</span>
+                </div>
+                <canvas id="canvasMem" class="spark-canvas"></canvas>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- View 4: Simulated External Web View -->
+        <section class="view-layer" id="viewWeb">
+          <div class="editorial-page">
+            <div class="eyebrow">Secure Web View · TLS 1.3</div>
+            <h1 class="page-h1" id="webViewTitle">Website</h1>
+            <p class="page-lead mono" id="webViewUrl" style="font-size:13px;"></p>
+            <div class="spec-card">
+              <p style="font-size:14px;color:var(--ink-2);line-height:1.65;">
+                Simulated viewport for <strong id="webViewDomain"></strong>. In Electron, this region hosts the live Chromium <code>WebContentsView</code> while Aether v3 renders the surrounding glass chrome and Jarvis drawer.
+              </p>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       OBSIDIAN GLASS JARVIS AI DRAWER (STATIC FLOATING OVERLAY)
+       ======================================================================== -->
+  <aside class="jarvis-drawer" id="jarvisDrawer" aria-label="Jarvis AI Assistant">
+    <div class="jarvis-head">
+      <div class="jarvis-id">
+        <div class="jarvis-orbital" id="jarvisOrbital"><span class="jarvis-orbital-inner"></span></div>
+        <div>
+          <div style="font-size:14px;font-weight:600;letter-spacing:-0.01em;">Jarvis</div>
+          <div style="font-size:11px;color:#9CA3AF;">Gemini Engine</div>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:6px;">
+        <button class="model-badge" id="modelBadge" title="Switch Gemini Model">Gemini 3.8 Flash</button>
+        <button class="icon-btn" style="color:#9CA3AF;width:28px;height:28px;" data-browser-action="toggle-jarvis">✕</button>
+      </div>
+    </div>
+
+    <div class="context-bar">
+      <button class="context-toggle" id="readTabToggle">
+        <span style="width:6px;height:6px;border-radius:50%;background:currentColor;"></span>
+        <span>Read Active Tab</span>
+      </button>
+      <span class="context-tab-name mono" id="contextTabLabel">Start Page</span>
+    </div>
+
+    <div class="quick-chips">
+      <button class="q-chip" data-quick="Summarize Page">Summarize Page</button>
+      <button class="q-chip" data-quick="Key Takeaways">Key Takeaways</button>
+      <button class="q-chip" data-quick="Explain Technical">Explain Technical</button>
+    </div>
+
+    <div class="jarvis-feed" id="jarvisFeed">
+      <div class="j-msg">Jarvis online. I can read your active tab, summarize docs, or open new tabs on command.</div>
+    </div>
+
+    <form class="jarvis-form" id="jarvisForm" data-browser-action="ask-jarvis">
+      <input type="text" id="jarvisInput" placeholder="Ask Jarvis or run a command…" autocomplete="off" />
+      <button type="submit" class="orange-pill-btn" style="height:36px;padding:0 15px;">Send</button>
+    </form>
+  </aside>
+
+  <!-- ========================================================================
+       SPOTLIGHT COMMAND PALETTE (⌘K / Ctrl+K)
+       ======================================================================== -->
+  <div class="spotlight-backdrop" id="spotlightBackdrop">
+    <div class="spotlight" role="dialog" aria-label="Spotlight Command Palette">
+      <div class="sp-head">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#FF6B1A" stroke-width="1.9"><circle cx="11" cy="11" r="7.5"/><line x1="20" y1="20" x2="16.4" y2="16.4"/></svg>
+        <input type="text" class="sp-input" id="spInput" placeholder="Switch tabs, enter URL, or ask Jarvis…" autocomplete="off" />
+        <span class="kbd-badge" style="background:rgba(255,255,255,0.08);color:#fff;border-color:rgba(255,255,255,0.16);">ESC</span>
+      </div>
+      <div class="sp-list" id="spList"></div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       COMPACT IPC BRIDGE LOG POPOVER
+       ======================================================================== -->
+  <div class="bridge-popover" id="bridgePopover">
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border-bottom:1px solid rgba(255,255,255,0.09);font-size:12px;font-weight:600;">
+      <span>AetherBridge · IPC Log</span>
+      <button id="clearBridgeBtn" style="background:none;border:none;color:#9CA3AF;cursor:pointer;font-size:11px;">Clear</button>
+    </div>
+    <div class="bridge-log mono" id="bridgeLog">
+      <div class="bridge-row">AetherBridge ready (Standalone Preview)</div>
+    </div>
+  </div>
+
+  <script>
+    /* ========================================================================
+       ENGINE HANDOFF LAYER — window.AetherBridge
+       ======================================================================== */
+    window.AetherBridge = {
+      isElectron: Boolean(window.browserAPI),
+      dispatch(action, payload = {}) {
+        const event = { source: 'aether-v3', action, payload, timestamp: new Date().toISOString() };
+        if (window.browserAPI && typeof window.browserAPI.dispatch === 'function') {
+          try { window.browserAPI.dispatch(action, payload); } catch (err) { console.warn(err); }
+        }
+        const logEl = document.getElementById('bridgeLog');
+        if (logEl) {
+          const row = document.createElement('div');
+          row.className = 'bridge-row';
+          const time = new Date().toLocaleTimeString([], { hour12: false });
+          const dataStr = Object.keys(payload).length ? ' ' + JSON.stringify(payload) : '';
+          row.textContent = `${time}  ${action}${dataStr}`;
+          logEl.prepend(row);
+          if (logEl.children.length > 30) logEl.lastChild.remove();
+        }
+        return event;
+      }
+    };
+
+    /* ========================================================================
+       APPLICATION STATE & KEYED TAB DOM MAP (ZERO innerHTML REBUILDS)
+       ======================================================================== */
+    const state = {
+      theme: 'dark',
+      workspace: 'Core',
+      sidebarCollapsed: false,
+      jarvisOpen: false,
+      readActiveTab: true,
+      model: 'Gemini 3.8 Flash',
+      searchMode: 'web',
+      activeTabId: 'tab-start',
+      spotlightIndex: 0,
+      telemetryRaf: null,
+      activeViewId: 'viewStart',
+      tabs: [
+        {
+          id: 'tab-start',
+          title: 'Start Page',
+          url: 'aether://start',
+          history: ['aether://start'],
+          index: 0,
+          summary: 'Aether v3 Start Page with GPU-composited optical rings, sliding Web Search / Ask Jarvis capsule, and 6 speed-dial tiles.'
+        },
+        {
+          id: 'tab-arch',
+          title: 'Architecture',
+          url: 'https://aether.dev/architecture',
+          history: ['https://aether.dev/architecture'],
+          index: 0,
+          summary: 'Electron BaseWindow + WebContentsView architecture with window.AetherBridge IPC preload and main-process Gemini Jarvis SDK.'
+        },
+        {
+          id: 'tab-telemetry',
+          title: 'Telemetry',
+          url: 'aether://telemetry',
+          history: ['aether://telemetry'],
+          index: 0,
+          summary: 'Live 60fps canvas sparklines for Frame Time, GPU Compositor, and Memory that automatically pause when hidden.'
+        }
+      ]
+    };
+
+    const tabNodes = new Map();
+    const tabListEl = document.getElementById('tabList');
+    const tabActivePill = document.getElementById('tabActivePill');
+
+    const escapeHtml = s => String(s).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    const getActiveTab = () => state.tabs.find(t => t.id === state.activeTabId) || state.tabs[0];
+
+    function cleanDomain(url) {
+      if (url.startsWith('aether://')) return url;
+      try { return new URL(url).hostname.replace(/^www\./, ''); }
+      catch { return url; }
+    }
+
+    function normalizeUrl(raw) {
+      const s = raw.trim();
+      if (!s) return 'aether://start';
+      if (/^(https?|aether):\/\//.test(s)) return s;
+      if (s.includes('.') && !s.includes(' ')) return 'https://' + s;
+      return 'https://www.google.com/search?q=' + encodeURIComponent(s);
+    }
+
+    function deriveTitle(url) {
+      if (url === 'aether://start') return 'Start Page';
+      if (url === 'aether://telemetry') return 'Telemetry';
+      if (url === 'https://aether.dev/architecture') return 'Architecture';
+      if (url.includes('google.com/search')) {
+        const q = new URL(url).searchParams.get('q') || 'Search';
+        return `Search: ${q}`;
+      }
+      return cleanDomain(url);
+    }
+
+    /* ========================================================================
+       DYNAMIC GPU-COMPOSITED SEGMENTED THUMB HELPER (ResizeObserver)
+       ======================================================================== */
+    function bindSegmentedThumb(container, thumbEl) {
+      if (!container || !thumbEl) return () => {};
+      const update = () => {
+        const activeBtn = container.querySelector('.active');
+        if (!activeBtn) return;
+        thumbEl.style.setProperty('--tx', `${activeBtn.offsetLeft}px`);
+        thumbEl.style.setProperty('--tw', `${activeBtn.offsetWidth}px`);
+      };
+      const ro = new ResizeObserver(update);
+      ro.observe(container);
+      requestAnimationFrame(update);
+      return update;
+    }
+
+    const updateWsThumb = bindSegmentedThumb(
+      document.getElementById('wsSegmented'),
+      document.getElementById('wsThumb')
+    );
+
+    /* ========================================================================
+       KEYED TAB DOM MANAGEMENT & PERSISTENT SLIDING ACTIVE PILL
+       ======================================================================== */
+    function createTabNode(tab, animateEnter = false) {
+      const el = document.createElement('div');
+      el.className = 'tab-item' + (animateEnter ? ' tab-entering' : '');
+      el.dataset.browserAction = 'switch-tab';
+      el.dataset.tabId = tab.id;
+
+      const dot = document.createElement('span');
+      dot.className = 'tab-dot';
+
+      const title = document.createElement('span');
+      title.className = 'tab-title';
+      title.textContent = tab.title;
+
+      const closeBtn = document.createElement('button');
+      closeBtn.className = 'tab-close';
+      closeBtn.title = 'Close Tab';
+      closeBtn.dataset.browserAction = 'close-tab';
+      closeBtn.dataset.tabId = tab.id;
+      closeBtn.textContent = '✕';
+
+      el.append(dot, title, closeBtn);
+      if (animateEnter) {
+        el.addEventListener('animationend', () => el.classList.remove('tab-entering'), { once: true });
+      }
+      return el;
+    }
+
+    function syncActiveTabPill() {
+      const activeNode = tabNodes.get(state.activeTabId);
+      if (!activeNode) {
+        tabActivePill.classList.remove('visible');
+        return;
+      }
+      tabActivePill.style.setProperty('--ty', `${activeNode.offsetTop}px`);
+      tabActivePill.style.height = `${activeNode.offsetHeight}px`;
+      tabActivePill.classList.add('visible');
+    }
+
+    function initTabList() {
+      state.tabs.forEach(tab => {
+        const node = createTabNode(tab, false);
+        tabNodes.set(tab.id, node);
+        tabListEl.appendChild(node);
+      });
+      requestAnimationFrame(syncActiveTabPill);
+    }
+
+    /* ========================================================================
+       TELEMETRY SPARKLINES (Auto-pauses when tab is not active)
+       ======================================================================== */
+    function stopTelemetry() {
+      if (state.telemetryRaf) {
+        cancelAnimationFrame(state.telemetryRaf);
+        state.telemetryRaf = null;
+      }
+    }
+
+    function startTelemetry() {
+      stopTelemetry();
+      const specs = [
+        { id: 'canvasFrame', valId: 'valFrame', color: '#FF5500', fill: 'rgba(255, 85, 0, 0.2)', base: 34, amp: 14, fmt: v => `${(6.5 + v * 0.06).toFixed(1)} ms` },
+        { id: 'canvasGpu', valId: 'valGpu', color: '#FF8A3D', fill: 'rgba(255, 138, 61, 0.16)', base: 28, amp: 18, fmt: v => `${Math.round(12 + v * 0.35)}%` },
+        { id: 'canvasMem', valId: 'valMem', color: '#9CA3AF', fill: 'rgba(156, 163, 175, 0.14)', base: 52, amp: 8, fmt: v => `${Math.round(280 + v * 0.9)} MB` }
+      ];
+
+      const charts = specs.map(s => {
+        const canvas = document.getElementById(s.id);
+        if (!canvas) return null;
+        const ctx = canvas.getContext('2d');
+        const rect = canvas.getBoundingClientRect();
+        const dpr = window.devicePixelRatio || 1;
+        canvas.width = rect.width * dpr;
+        canvas.height = rect.height * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        return {
+          ...s,
+          canvas,
+          ctx,
+          w: rect.width,
+          h: rect.height,
+          pts: Array.from({ length: 36 }, () => s.base + Math.random() * s.amp)
+        };
+      }).filter(Boolean);
+
+      if (!charts.length) return;
+      let tick = 0;
+
+      function loop() {
+        if (getActiveTab().url !== 'aether://telemetry') {
+          stopTelemetry();
+          return;
+        }
+        tick++;
+        charts.forEach((c, idx) => {
+          if (tick % 10 === 0) {
+            c.pts.shift();
+            const next = Math.max(8, Math.min(92, c.base + Math.sin(tick * 0.05 + idx) * c.amp + Math.random() * 8));
+            c.pts.push(next);
+            const valEl = document.getElementById(c.valId);
+            if (valEl) valEl.textContent = c.fmt(next);
+          }
+          const { ctx, w, h, pts } = c;
+          ctx.clearRect(0, 0, w, h);
+          ctx.beginPath();
+          pts.forEach((p, i) => {
+            const x = (i / (pts.length - 1)) * w;
+            const y = h - (p / 100) * h;
+            i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+          });
+          ctx.strokeStyle = c.color;
+          ctx.lineWidth = 1.8;
+          ctx.stroke();
+
+          ctx.lineTo(w, h);
+          ctx.lineTo(0, h);
+          ctx.closePath();
+          const g = ctx.createLinearGradient(0, 0, 0, h);
+          g.addColorStop(0, c.fill);
+          g.addColorStop(1, 'transparent');
+          ctx.fillStyle = g;
+          ctx.fill();
+        });
+        state.telemetryRaf = requestAnimationFrame(loop);
+      }
+      state.telemetryRaf = requestAnimationFrame(loop);
+    }
+
+    /* ========================================================================
+       PERSISTENT START PAGE CLOCK & INTERACTIONS (BOUND ONCE)
+       ======================================================================== */
+    function updateClock() {
+      const el = document.getElementById('heroClock');
+      if (el) el.textContent = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    }
+    updateClock();
+    setInterval(updateClock, 15000);
+
+    function bindStartPageOnce() {
+      const form = document.getElementById('startCapsuleForm');
+      const modeSwitch = document.getElementById('modeSwitch');
+      const modeThumb = document.getElementById('modeThumb');
+      const input = document.getElementById('startSearchInput');
+      const ctaBtn = document.getElementById('startCtaBtn');
+      const updateModeThumb = bindSegmentedThumb(modeSwitch, modeThumb);
+
+      modeSwitch.querySelectorAll('[data-mode]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const nextMode = btn.dataset.mode;
+          if (state.searchMode === nextMode) return;
+          state.searchMode = nextMode;
+
+          modeSwitch.querySelectorAll('.mode-btn').forEach(b => b.classList.toggle('active', b === btn));
+          updateModeThumb();
+          form.classList.toggle('jarvis-mode', nextMode === 'jarvis');
+
+          input.classList.add('morphing');
+          ctaBtn.classList.add('morphing');
+          setTimeout(() => {
+            input.placeholder = nextMode === 'jarvis'
+              ? 'Ask Jarvis to summarize, research, or open a site…'
+              : 'Search the web or enter a URL…';
+            ctaBtn.textContent = nextMode === 'jarvis' ? 'Ask Jarvis' : 'Go';
+            input.classList.remove('morphing');
+            ctaBtn.classList.remove('morphing');
+          }, 110);
+        });
+      });
+
+      form.addEventListener('submit', e => {
+        e.preventDefault();
+        const val = input.value.trim();
+        if (!val) return;
+        if (state.searchMode === 'jarvis') {
+          if (!state.jarvisOpen) toggleJarvis();
+          askJarvis(val);
+          input.value = '';
+        } else {
+          navigate(val);
+          input.value = '';
+        }
+      });
+    }
+
+    /* ========================================================================
+       UI SYNC (Zero Tab List innerHTML Rebuilds, Persistent Pre-Mounted Views)
+       ======================================================================== */
+    function renderUI(opts = {}) {
+      const tab = getActiveTab();
+      const omni = document.getElementById('omniInput');
+      if (document.activeElement !== omni) omni.value = cleanDomain(tab.url);
+
+      document.getElementById('btnBack').disabled = tab.index <= 0;
+      document.getElementById('btnForward').disabled = tab.index >= tab.history.length - 1;
+      document.getElementById('tabCountBadge').textContent = state.tabs.length;
+      document.getElementById('contextTabLabel').textContent = tab.title;
+
+      // Update active state & title in-place on keyed tab nodes
+      tabNodes.forEach((node, id) => {
+        node.classList.toggle('active', id === state.activeTabId);
+        const tObj = state.tabs.find(t => t.id === id);
+        if (tObj) {
+          const titleEl = node.querySelector('.tab-title');
+          if (titleEl && titleEl.textContent !== tObj.title) titleEl.textContent = tObj.title;
+        }
+      });
+
+      requestAnimationFrame(syncActiveTabPill);
+
+      // Determine target pre-mounted view layer
+      let targetViewId = 'viewWeb';
+      if (tab.url === 'aether://start') targetViewId = 'viewStart';
+      else if (tab.url === 'https://aether.dev/architecture') targetViewId = 'viewArch';
+      else if (tab.url === 'aether://telemetry') targetViewId = 'viewTelemetry';
+
+      if (targetViewId === 'viewWeb') {
+        document.getElementById('webViewTitle').textContent = tab.title;
+        document.getElementById('webViewUrl').textContent = tab.url;
+        document.getElementById('webViewDomain').textContent = cleanDomain(tab.url);
+      }
+
+      if (state.activeViewId !== targetViewId) {
+        document.getElementById(state.activeViewId).classList.remove('active');
+        document.getElementById(targetViewId).classList.add('active');
+        state.activeViewId = targetViewId;
+
+        if (targetViewId === 'viewTelemetry') startTelemetry();
+        else stopTelemetry();
+      } else if (opts.pulseStart && targetViewId === 'viewStart') {
+        // Subtle micro-pulse feedback when pressing '+' while already on Start Page
+        const capsule = document.getElementById('startCapsuleForm');
+        const input = document.getElementById('startSearchInput');
+        capsule.classList.remove('pulse-focus');
+        void capsule.offsetWidth;
+        capsule.classList.add('pulse-focus');
+        input.focus({ preventScroll: true });
+      }
+    }
+
+    /* ========================================================================
+       NAVIGATION & TARGETED TAB OPERATIONS
+       ======================================================================== */
+    function navigate(raw) {
+      const url = normalizeUrl(raw);
+      const tab = getActiveTab();
+      tab.history = tab.history.slice(0, tab.index + 1);
+      tab.history.push(url);
+      tab.index = tab.history.length - 1;
+      tab.url = url;
+      tab.title = deriveTitle(url);
+      tab.summary = `Active page at ${url} (${tab.title}). Ready for Jarvis analysis.`;
+      window.AetherBridge.dispatch('navigate', { tabId: tab.id, url });
+      renderUI();
+    }
+
+    function newTab(url = 'aether://start') {
+      const wasOnStart = state.activeViewId === 'viewStart';
+      const id = 'tab-' + Date.now() + '-' + Math.floor(Math.random() * 1000);
+      const tab = {
+        id,
+        title: deriveTitle(url),
+        url,
+        history: [url],
+        index: 0,
+        summary: `Newly opened tab at ${url}.`
+      };
+      state.tabs.push(tab);
+      state.activeTabId = id;
+
+      // Append ONLY the new tab node (existing tabs untouched)
+      const node = createTabNode(tab, true);
+      tabNodes.set(id, node);
+      tabListEl.appendChild(node);
+      node.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+
+      window.AetherBridge.dispatch('new-tab', { tabId: id, url });
+      renderUI({ pulseStart: wasOnStart && url === 'aether://start' });
+    }
+
+    function closeTab(id) {
+      if (state.tabs.length === 1) { navigate('aether://start'); return; }
+      const idx = state.tabs.findIndex(t => t.id === id);
+      if (idx === -1) return;
+
+      const node = tabNodes.get(id);
+      state.tabs.splice(idx, 1);
+      if (state.activeTabId === id) {
+        state.activeTabId = state.tabs[Math.max(0, idx - 1)].id;
+      }
+      window.AetherBridge.dispatch('close-tab', { tabId: id });
+
+      if (node) {
+        node.classList.add('tab-closing');
+        setTimeout(() => {
+          node.remove();
+          tabNodes.delete(id);
+          requestAnimationFrame(syncActiveTabPill);
+        }, 180);
+      }
+      renderUI();
+    }
+
+    function toggleSidebar() {
+      state.sidebarCollapsed = !state.sidebarCollapsed;
+      document.getElementById('sidebar').classList.toggle('collapsed', state.sidebarCollapsed);
+      window.AetherBridge.dispatch('toggle-sidebar', { collapsed: state.sidebarCollapsed });
+    }
+
+    function toggleJarvis() {
+      state.jarvisOpen = !state.jarvisOpen;
+      document.getElementById('jarvisDrawer').classList.toggle('open', state.jarvisOpen);
+      document.getElementById('omniJarvisBtn').classList.toggle('active', state.jarvisOpen);
+      document.getElementById('btnJarvisTop').classList.toggle('active', state.jarvisOpen);
+      window.AetherBridge.dispatch('toggle-jarvis', { open: state.jarvisOpen });
+    }
+
+    function toggleTheme() {
+      state.theme = state.theme === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', state.theme);
+      const svg = document.getElementById('themeIconSvg');
+      svg.innerHTML = state.theme === 'dark'
+        ? '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>'
+        : '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>';
+      window.AetherBridge.dispatch('toggle-theme', { theme: state.theme });
+    }
+
+    /* ========================================================================
+       JARVIS STREAMING + CLICKABLE BROWSER ACTION CHIPS
+       ======================================================================== */
+    function setStreaming(active) {
+      document.getElementById('omniJarvisBtn').classList.toggle('streaming', active);
+      document.getElementById('jarvisOrbital').classList.toggle('streaming', active);
+    }
+
+    function askJarvis(promptText) {
+      const feed = document.getElementById('jarvisFeed');
+      const tab = getActiveTab();
+
+      const userEl = document.createElement('div');
+      userEl.className = 'j-msg user';
+      userEl.textContent = promptText;
+      feed.appendChild(userEl);
+      feed.scrollTop = feed.scrollHeight;
+
+      window.AetherBridge.dispatch('ask-jarvis', {
+        model: state.model,
+        readActiveTab: state.readActiveTab,
+        activeTab: state.readActiveTab ? { title: tab.title, url: tab.url } : null,
+        prompt: promptText
+      });
+
+      const lower = promptText.toLowerCase();
+      let responseText = '';
+      let chipLabel = '';
+      let chipUrl = '';
+
+      if (lower.includes('open github')) {
+        newTab('https://github.com');
+        responseText = 'Opened GitHub in a new isolated tab. Let me know if you want to search a repo.';
+        chipLabel = '⚡ Opened Tab · github.com';
+        chipUrl = 'https://github.com';
+      } else if (lower.startsWith('open ') || lower.startsWith('search ')) {
+        const target = promptText.replace(/^(open|search)\s+/i, '').trim();
+        const url = normalizeUrl(target);
+        newTab(url);
+        responseText = `Launched "${target}" in a new tab via AetherBridge.`;
+        chipLabel = `⚡ Opened Tab · ${cleanDomain(url)}`;
+        chipUrl = url;
+      } else if (lower.includes('summarize')) {
+        responseText = state.readActiveTab
+          ? `Summary of "${tab.title}": ${tab.summary}`
+          : 'Active tab reading is paused. Enable "Read Active Tab" above so I can inspect the page.';
+      } else if (lower.includes('takeaways')) {
+        responseText = state.readActiveTab
+          ? `Key Takeaways from ${tab.title}: 1) Zero-jank GPU-composited UI. 2) Isolated Chromium tabs via WebContentsView. 3) Main-process Gemini SDK streaming.`
+          : 'Enable "Read Active Tab" to extract takeaways from the open webpage.';
+      } else {
+        responseText = state.readActiveTab
+          ? `Using ${state.model} with context from "${tab.title}": ${tab.summary}`
+          : `Using ${state.model}: Ready. Ask me to summarize a tab or open any URL.`;
+      }
+
+      const aiEl = document.createElement('div');
+      aiEl.className = 'j-msg';
+      const textNode = document.createElement('div');
+      aiEl.appendChild(textNode);
+      feed.appendChild(aiEl);
+
+      setStreaming(true);
+      const words = responseText.split(' ');
+      let i = 0;
+      const timer = setInterval(() => {
+        if (i < words.length) {
+          textNode.textContent += (i === 0 ? '' : ' ') + words[i++];
+          feed.scrollTop = feed.scrollHeight;
+        } else {
+          clearInterval(timer);
+          setStreaming(false);
+          if (chipLabel) {
+            const chip = document.createElement('button');
+            chip.type = 'button';
+            chip.className = 'action-chip';
+            chip.textContent = chipLabel;
+            chip.addEventListener('click', () => navigate(chipUrl));
+            aiEl.appendChild(chip);
+            feed.scrollTop = feed.scrollHeight;
+          }
+        }
+      }, 28);
+    }
+
+    /* ========================================================================
+       SPOTLIGHT COMMAND PALETTE (⌘K / Ctrl+K)
+       ======================================================================== */
+    let spItems = [];
+
+    function openSpotlight() {
+      document.getElementById('spotlightBackdrop').classList.add('open');
+      const input = document.getElementById('spInput');
+      input.value = '';
+      state.spotlightIndex = 0;
+      renderSpotlight('');
+      setTimeout(() => input.focus(), 20);
+    }
+
+    function closeSpotlight() {
+      document.getElementById('spotlightBackdrop').classList.remove('open');
+    }
+
+    function renderSpotlight(query) {
+      const q = query.trim().toLowerCase();
+      const base = [
+        ...state.tabs.map(t => ({
+          label: `Switch to: ${t.title}`,
+          meta: cleanDomain(t.url),
+          run: () => { state.activeTabId = t.id; window.AetherBridge.dispatch('switch-tab', { tabId: t.id }); renderUI(); }
+        })),
+        { label: 'New Tab', meta: 'ACTION', run: () => newTab() },
+        { label: 'Toggle Sidebar', meta: 'VIEW', run: () => toggleSidebar() },
+        { label: 'Switch Dark / Daylight Theme', meta: 'THEME', run: () => toggleTheme() },
+        { label: 'Open Jarvis AI Drawer', meta: 'GEMINI', run: () => { if (!state.jarvisOpen) toggleJarvis(); } }
+      ];
+
+      spItems = base.filter(item => item.label.toLowerCase().includes(q) || item.meta.toLowerCase().includes(q));
+      if (q) {
+        spItems.push({ label: `Navigate to "${query}"`, meta: 'URL / SEARCH', run: () => navigate(query) });
+        spItems.push({ label: `Ask Jarvis: "${query}"`, meta: 'JARVIS', run: () => { if (!state.jarvisOpen) toggleJarvis(); askJarvis(query); } });
+      }
+      state.spotlightIndex = Math.min(state.spotlightIndex, Math.max(0, spItems.length - 1));
+
+      const list = document.getElementById('spList');
+      list.innerHTML = spItems.map((item, idx) => `
+        <div class="sp-item ${idx === state.spotlightIndex ? 'selected' : ''}" data-sp-idx="${idx}">
+          <span>${escapeHtml(item.label)}</span>
+          <span class="sp-meta">${escapeHtml(item.meta)}</span>
+        </div>
+      `).join('');
+
+      list.querySelectorAll('.sp-item').forEach((el, idx) => {
+        el.addEventListener('click', () => { spItems[idx].run(); closeSpotlight(); });
+      });
+    }
+
+    /* ========================================================================
+       EVENT DELEGATION & SHORTCUTS
+       ======================================================================== */
+    document.addEventListener('click', e => {
+      const el = e.target.closest('[data-browser-action]');
+      if (!el) return;
+      const action = el.dataset.browserAction;
+
+      if (action === 'window-close' || action === 'window-minimize' || action === 'window-maximize') {
+        window.AetherBridge.dispatch(action);
+      } else if (action === 'toggle-sidebar') {
+        toggleSidebar();
+      } else if (action === 'toggle-theme') {
+        toggleTheme();
+      } else if (action === 'back') {
+        const t = getActiveTab();
+        if (t.index > 0) {
+          t.index--;
+          t.url = t.history[t.index];
+          t.title = deriveTitle(t.url);
+          window.AetherBridge.dispatch('back', { tabId: t.id, url: t.url });
+          renderUI();
+        }
+      } else if (action === 'forward') {
+        const t = getActiveTab();
+        if (t.index < t.history.length - 1) {
+          t.index++;
+          t.url = t.history[t.index];
+          t.title = deriveTitle(t.url);
+          window.AetherBridge.dispatch('forward', { tabId: t.id, url: t.url });
+          renderUI();
+        }
+      } else if (action === 'reload') {
+        el.classList.add('spinning');
+        window.AetherBridge.dispatch('reload', { tabId: state.activeTabId });
+        setTimeout(() => el.classList.remove('spinning'), 600);
+      } else if (action === 'new-tab') {
+        newTab();
+      } else if (action === 'close-tab') {
+        e.stopPropagation();
+        closeTab(el.dataset.tabId);
+      } else if (action === 'switch-tab') {
+        state.activeTabId = el.dataset.tabId;
+        window.AetherBridge.dispatch('switch-tab', { tabId: state.activeTabId });
+        renderUI();
+      } else if (action === 'navigate' && el.dataset.url) {
+        navigate(el.dataset.url);
+      } else if (action === 'toggle-jarvis') {
+        toggleJarvis();
+      } else if (action === 'open-spotlight') {
+        openSpotlight();
+      }
+    });
+
+    // Omnibox
+    const omniInput = document.getElementById('omniInput');
+    omniInput.addEventListener('focus', () => { omniInput.value = getActiveTab().url; omniInput.select(); });
+    omniInput.addEventListener('blur', () => { omniInput.value = cleanDomain(getActiveTab().url); });
+    document.getElementById('omniboxForm').addEventListener('submit', e => {
+      e.preventDefault();
+      navigate(omniInput.value);
+      omniInput.blur();
+    });
+
+    // Sidebar Workspace Switcher (Updates text in-place without re-rendering Start Page)
+    document.querySelectorAll('#wsSegmented .seg-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.workspace = btn.dataset.ws;
+        document.querySelectorAll('#wsSegmented .seg-btn').forEach(b => b.classList.toggle('active', b === btn));
+        updateWsThumb();
+        const sub = document.getElementById('heroWorkspaceSub');
+        if (sub) sub.textContent = `Aether Spatial Browser · ${state.workspace} Workspace`;
+        window.AetherBridge.dispatch('switch-workspace', { workspace: state.workspace });
+      });
+    });
+
+    // Bridge Log Popover
+    document.getElementById('btnBridgeLog').addEventListener('click', () => {
+      const open = document.getElementById('bridgePopover').classList.toggle('open');
+      document.getElementById('btnBridgeLog').classList.toggle('active', open);
+    });
+    document.getElementById('clearBridgeBtn').addEventListener('click', () => {
+      document.getElementById('bridgeLog').innerHTML = '';
+    });
+
+    // Jarvis Controls
+    document.getElementById('modelBadge').addEventListener('click', e => {
+      state.model = state.model === 'Gemini 3.8 Flash' ? 'Gemini 4 Hydrogen' : 'Gemini 3.8 Flash';
+      e.target.textContent = state.model;
+    });
+    document.getElementById('readTabToggle').addEventListener('click', e => {
+      state.readActiveTab = !state.readActiveTab;
+      e.currentTarget.classList.toggle('off', !state.readActiveTab);
+    });
+    document.querySelectorAll('[data-quick]').forEach(chip => {
+      chip.addEventListener('click', () => askJarvis(chip.dataset.quick));
+    });
+    document.getElementById('jarvisForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const inp = document.getElementById('jarvisInput');
+      if (!inp.value.trim()) return;
+      askJarvis(inp.value.trim());
+      inp.value = '';
+    });
+
+    // Spotlight Controls
+    document.getElementById('btnSpotlight').addEventListener('click', openSpotlight);
+    const spInput = document.getElementById('spInput');
+    spInput.addEventListener('input', e => { state.spotlightIndex = 0; renderSpotlight(e.target.value); });
+    spInput.addEventListener('keydown', e => {
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        state.spotlightIndex = (state.spotlightIndex + 1) % Math.max(1, spItems.length);
+        renderSpotlight(spInput.value);
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        state.spotlightIndex = (state.spotlightIndex - 1 + spItems.length) % Math.max(1, spItems.length);
+        renderSpotlight(spInput.value);
+      } else if (e.key === 'Enter' && spItems[state.spotlightIndex]) {
+        e.preventDefault();
+        spItems[state.spotlightIndex].run();
+        closeSpotlight();
+      }
+    });
+    document.getElementById('spotlightBackdrop').addEventListener('click', e => {
+      if (e.target.id === 'spotlightBackdrop') closeSpotlight();
+    });
+    document.addEventListener('keydown', e => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        document.getElementById('spotlightBackdrop').classList.contains('open') ? closeSpotlight() : openSpotlight();
+      } else if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 't') {
+        e.preventDefault();
+        newTab();
+      } else if (e.key === 'Escape') {
+        closeSpotlight();
+      }
+    });
+
+    // Initial Boot
+    initTabList();
+    bindStartPageOnce();
+    renderUI();
+  </script>
+</body>
+</html>

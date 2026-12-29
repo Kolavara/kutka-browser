@@ -1,0 +1,91 @@
+{
+  "name": "kutka-browser",
+  "version": "1.0.0",
+  "description": "Kutka Spatial Desktop Browser",
+  "main": "main.js",
+  "scripts": {
+    "start": "node -e \"delete process.env.ELECTRON_RUN_AS_NODE; require('child_process').spawn(require('electron'), ['.'], {stdio:'inherit'}).on('exit', c => process.exit(c ?? 0))\"",
+    "build": "electron-builder --publish never"
+  },
+  "build": {
+    "appId": "com.kutka.browser",
+    "productName": "Kutka",
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "Kolavara",
+        "repo": "kutka-browser"
+      }
+    ],
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "jarvis.js",
+      "adblocker.js",
+      "updater.js",
+      "blocklist.json",
+      "renderer/**/*",
+      "assets/**/*",
+      "package.json",
+      "!**/.env",
+      "!**/.env.*",
+      "!reference-ui.html",
+      "!aether_v3_spatial_desktop_browser.html",
+      "!scripts/**",
+      "!**/*test*"
+    ],
+    "win": {
+      "icon": "assets/icon.ico",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true
+    },
+    "mac": {
+      "icon": "assets/icon.png",
+      "target": [
+        "dmg"
+      ],
+      "category": "public.app-category.productivity"
+    },
+    "linux": {
+      "icon": "assets/icon.png",
+      "target": [
+        "AppImage"
+      ],
+      "category": "Network"
+    }
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "devDependencies": {
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0"
+  },
+  "dependencies": {
+    "@google/genai": "^3.12.0",
+    "dotenv": "^18.0.10",
+    "electron-updater": "^6.8.11"
+  }
+}
