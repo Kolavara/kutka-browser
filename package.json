@@ -55,10 +55,14 @@
       ]
     },
     "nsis": {
+      "artifactName": "Kutka-Setup-${version}.${ext}",
       "oneClick": false,
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true
+    },
+    "portable": {
+      "artifactName": "Kutka-${version}.${ext}"
     },
     "mac": {
       "icon": "assets/icon.png",
