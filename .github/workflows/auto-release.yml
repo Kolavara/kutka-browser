@@ -1,0 +1,107 @@
+name: Kutka Auto-Release
+
+on:
+  schedule:
+    # Runs monthly on the 1st at 06:00 UTC to keep Electron/Chromium & AI SDKs updated
+    - cron: '0 6 1 * *'
+  workflow_dispatch:
+    inputs:
+      force_release:
+        description: 'Build & publish a new patch release even if dependencies have not changed'
+        required: false
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Check for Electron / SDK updates and app changes
+        id: check
+        shell: pwsh
+        run: |
+          $beforeLock = Get-FileHash package-lock.json -Algorithm SHA256
+          npm install electron@latest electron-updater@latest @google/genai@latest --save
+          $afterLock = Get-FileHash package-lock.json -Algorithm SHA256
+          $depsChanged = $beforeLock.Hash -ne $afterLock.Hash
+
+          $lastTag = git describe --tags --abbrev=0 2>$null
+          $codeChanged = $false
+          if ($lastTag) {
+            $changedFiles = git diff --name-only "$lastTag..HEAD" -- main.js preload.js jarvis.js adblocker.js updater.js blocklist.json renderer/ assets/ package.json
+            if ($changedFiles) { $codeChanged = $true }
+          }
+
+          $force = "${{ inputs.force_release }}" -eq "true"
+          $shouldRelease = $depsChanged -or $codeChanged -or $force
+          Write-Host "depsChanged=$depsChanged codeChanged=$codeChanged force=$force shouldRelease=$shouldRelease"
+          "should_release=$($shouldRelease.ToString().ToLower())" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+
+      - name: Verify syntax
+        if: steps.check.outputs.should_release == 'true'
+        shell: bash
+        run: |
+          node --check main.js
+          node --check preload.js
+          node --check jarvis.js
+          node --check adblocker.js
+          node --check updater.js
+
+      - name: Bump patch version
+        if: steps.check.outputs.should_release == 'true'
+        id: ver
+        shell: pwsh
+        run: |
+          $nextTag = npm version patch --no-git-tag-version
+          $version = $nextTag.TrimStart('v')
+          Write-Host "Next version: $version"
+          "version=$version" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+          "tag=v$version" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+
+      - name: Build Windows Setup & Portable installers
+        if: steps.check.outputs.should_release == 'true'
+        run: npx electron-builder --win --publish never
+
+      - name: Commit version bump and push tag
+        if: steps.check.outputs.should_release == 'true'
+        shell: pwsh
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add package.json package-lock.json
+          git commit -m "chore(release): ${{ steps.ver.outputs.tag }} [skip ci]"
+          git tag "${{ steps.ver.outputs.tag }}"
+          git push origin main "${{ steps.ver.outputs.tag }}"
+
+      - name: Publish GitHub Release
+        if: steps.check.outputs.should_release == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: pwsh
+        run: |
+          $v = "${{ steps.ver.outputs.version }}"
+          $tag = "${{ steps.ver.outputs.tag }}"
+          gh release create $tag `
+            "dist/latest.yml" `
+            "dist/Kutka-Setup-$v.exe" `
+            "dist/Kutka-Setup-$v.exe.blockmap" `
+            "dist/Kutka-$v.exe" `
+            --title "Kutka Browser $tag" `
+            --notes "Automated release $tag (updated Electron/Chromium & dependencies). Installed Kutka Browser apps will download and install this update automatically."
