@@ -1,6 +1,6 @@
 {
   "name": "kutka-browser",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Kutka Spatial Desktop Browser",
   "main": "main.js",
   "scripts": {
@@ -84,7 +84,7 @@
   "license": "ISC",
   "type": "commonjs",
   "devDependencies": {
-    "electron": "^45.8.2",
+    "electron": "^45.8.3",
     "electron-builder": "^26.18.0"
   },
   "dependencies": {
